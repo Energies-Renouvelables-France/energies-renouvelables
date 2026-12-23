@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>Simulateur EnR - Économies énergie</title>
+<style>
+  :root{--bg:#0b1220;--card:#121b2e;--line:#243247;--txt:#eef3fb;--muted:#9fb0c9;--acc:#22c55e;--acc2:#3b82f6;--warn:#f59e0b}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#123a2a 0,var(--bg) 55%);color:var(--txt);min-height:100vh}
+  .wrap{max-width:860px;margin:0 auto;padding:26px 16px 70px}
+  header h1{font-size:clamp(1.5rem,4vw,2.2rem);margin:0 0 6px}
+  header p{color:var(--muted);margin:0 0 22px}
+  .card{background:linear-gradient(180deg,#14203880,#0f172a);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #00000045}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  label{display:block;font-size:.85rem;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;padding:12px 13px;border-radius:12px;border:1px solid #2b3b55;background:#0d1626;color:var(--txt);font-size:1rem;outline:none}
+  input:focus,select:focus{border-color:var(--acc2);box-shadow:0 0 0 3px #3b82f633}
+  .row{margin-top:16px}
+  button.cta{width:100%;margin-top:20px;padding:15px;border:0;border-radius:14px;font-weight:800;font-size:1.02rem;cursor:pointer;background:linear-gradient(135deg,#22c55e,#16a34a);color:#03140a;box-shadow:0 10px 30px #22c55e4d}
+  button.cta:active{transform:translateY(1px)}
+  .res{margin-top:18px;display:none}
+  .res.on{display:block;animation:pop .25s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  @media(max-width:640px){.kpis{grid-template-columns:1fr}}
+  .kpi{background:#0d1626;border:1px solid var(--line);border-radius:14px;padding:14px}
+  .kpi b{display:block;font-size:1.35rem;color:var(--acc)}
+  .kpi span{font-size:.78rem;color:var(--muted)}
+  .wa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:14px;border-radius:14px;background:#25d366;color:#052e12;font-weight:800;text-decoration:none}
+  .note{margin-top:18px;font-size:.78rem;color:#7d8ea8;line-height:1.5}
+  .pill{display:inline-block;font-size:.72rem;color:#86efac;border:1px solid #22c55e55;background:#22c55e14;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="pill">Gratuit · sans engagement</span>
+    <h1>Simulateur énergies renouvelables</h1>
+    <p>Estimez vos économies pour un projet solaire, pompe à chaleur ou isolation, puis envoyez votre devis sur WhatsApp.</p>
+  </header>
+
+  <section class="card">
+    <div class="grid">
+      <div>
+        <label for="type">Type de projet</label>
+        <select id="type">
+          <option value="solaire">Panneaux solaires</option>
+          <option value="pac">Pompe à chaleur</option>
+          <option value="isolation">Isolation</option>
+        </select>
+      </div>
+      <div>
+        <label for="conso">Consommation électrique annuelle (kWh)</label>
+        <input id="conso" type="number" value="5000" min="500" step="100">
+      </div>
+      <div>
+        <label for="chauffage">Dépense chauffage annuelle (€)</label>
+        <input id="chauffage" type="number" value="1600" min="0" step="50">
+      </div>
+      <div>
+        <label for="region">Région</label>
+        <select id="region">
+          <option value="1.25">Sud / ensoleillé (+25 %)</option>
+          <option value="1.0" selected>Moyenne</option>
+          <option value="0.8">Nord (-20 %)</option>
+        </select>
+      </div>
+      <div>
+        <label for="nom">Nom</label>
+        <input id="nom" placeholder="Votre nom">
+      </div>
+      <div>
+        <label for="tel">Téléphone</label>
+        <input id="tel" placeholder="Votre numéro">
+      </div>
+    </div>
+
+    <button class="cta" id="calc">Calculer mes économies</button>
+
+    <div class="res" id="res">
+      <div class="kpis">
+        <div class="kpi"><b id="k1">-</b><span>Économie estimée / an</span></div>
+        <div class="kpi"><b id="k2">-</b><span>Coût estimé du projet</span></div>
+        <div class="kpi"><b id="k3">-</b><span>Amortissement</span></div>
+      </div>
+      <p id="detail" style="color:var(--muted);font-size:.9rem;margin:6px 0 0"></p>
+      <a class="wa" id="wa" href="#" target="_blank" rel="noopener">Envoyer mon projet sur WhatsApp</a>
+    </div>
+
+    <p class="note">Estimation indicative basée sur des moyennes (production solaire ~1 000 kWh/kWc/an, prix ~1,5 €/Wc ; PAC ~60 % d'économie de chauffage ; isolation ~30 %). Le devis définitif est établi après étude. Aucune donnée n'est enregistrée : tout reste dans votre navigateur.</p>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const WA = "972537083320";
+
+function compute(t, conso, chauffage, k) {
+  if (t === "solaire") {
+    const kwc = Math.max(1.5, Math.min(9, conso / 1200));
+    const prod = kwc * 1000 * k;
+    const eco = Math.min(prod, conso * 1.1) * 0.23 + Math.max(0, prod - conso) * 0.10;
+    const cout = kwc * 1000 * 1.5;
+    return { eco, cout, detail: `${kwc.toFixed(1)} kWc installés, ~${Math.round(prod)} kWh produits par an.` };
+  }
+  if (t === "pac") {
+    const eco = chauffage * 0.6;
+    const cout = 14000;
+    return { eco, cout, detail: `Remplace votre chauffage actuel (~${chauffage} €/an) par une pompe à chaleur.` };
+  }
+  const eco = chauffage * 0.3;
+  return { eco, cout: 6000, detail: "Isolation des murs/toiture : moins de déperdition, moins de chauffage." };
+}
+
+$("calc").addEventListener("click", () => {
+  const t = $("type").value;
+  const conso = Math.max(500, +$("conso").value || 0);
+  const chauffage = Math.max(0, +$("chauffage").value || 0);
+  const k = +$("region").value;
+  const r = compute(t, conso, chauffage, k);
+  const payback = r.eco > 0 ? r.cout / r.eco : 0;
+  $("k1").textContent = Math.round(r.eco).toLocaleString("fr-FR") + " €";
+  $("k2").textContent = Math.round(r.cout).toLocaleString("fr-FR") + " €";
+  $("k3").textContent = payback ? payback.toFixed(1).replace(".", ",") + " ans" : "-";
+  $("detail").textContent = r.detail;
+  const nom = $("nom").value.trim();
+  const tel = $("tel").value.trim();
+  const msg = [
+    "Bonjour, je viens du simulateur EnR.",
+    "Projet : " + $("type").selectedOptions[0].text,
+    "Consommation : " + conso + " kWh/an",
+    "Chauffage : " + chauffage + " €/an",
+    "Estimation : " + Math.round(r.eco) + " €/an d'économies, projet ~" + Math.round(r.cout) + " €",
+    nom ? "Nom : " + nom : "",
+    tel ? "Téléphone : " + tel : "",
+    "Merci de me faire un devis."
+  ].filter(Boolean).join("\n");
+  $("wa").href = "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
+  $("res").classList.add("on");
+  $("res").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+</script>
+</body>
+</html>
