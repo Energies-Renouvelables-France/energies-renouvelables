@@ -3,75 +3,423 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulateur EnR - Économies & Aides</title>
+  <title>Simulateur Énergies Renouvelables | Étude & Aides</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; background: #f4f7f6; color: #1f2937; margin: 0; padding: 20px; }
-    .card { max-width: 520px; margin: 0 auto; background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-    h1 { font-size: 1.5rem; margin-top: 0; color: #065f46; }
-    label { display: block; font-weight: 600; margin: 14px 0 6px; font-size: 0.9rem; }
-    select, input { width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
-    button { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 16px; }
-    .btn-calc { background: #10b981; color: white; }
-    .btn-wa { background: #25D366; color: white; }
-    .results { display: none; margin-top: 20px; padding: 16px; background: #ecfdf5; border-radius: 8px; border: 1px solid #a7f3d0; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-    .stat { background: #fff; padding: 10px; border-radius: 6px; text-align: center; }
-    .stat strong { display: block; font-size: 1.2rem; color: #047857; }
-    .note { font-size: 0.75rem; color: #6b7280; margin-top: 16px; line-height: 1.4; }
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --accent: #f59e0b;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --bg-page: #f3f4f6;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f0fdf4 0%, #e0f2fe 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: #ffffff;
+      padding: 28px 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(4px);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: #d1fae5;
+      line-height: 1.5;
+    }
+
+    .body-content {
+      padding: 32px;
+    }
+
+    .section-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Cartes de sélection de projet */
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .project-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fff;
+    }
+
+    .project-card:hover {
+      border-color: #a7f3d0;
+      transform: translateY(-2px);
+    }
+
+    .project-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+    }
+
+    .project-icon {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .project-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Grille de formulaire */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #374151;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text-main);
+      background: #f9fafb;
+      transition: all 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+      margin-top: 12px;
+    }
+
+    .btn-whatsapp:hover {
+      background: #1ebe5d;
+      transform: translateY(-1px);
+    }
+
+    /* Zone de résultats */
+    .results-box {
+      display: none;
+      margin-top: 28px;
+      padding: 24px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .results-header h2 {
+      font-size: 1.15rem;
+      color: #064e3b;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .kpi-card.highlight {
+      background: var(--primary-light);
+      border-color: #a7f3d0;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .lead-form {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .lead-form-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .lead-form-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 20px;
+      line-height: 1.4;
+    }
+
+    @media (max-width: 500px) {
+      .project-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; gap: 0; }
+      .body-content { padding: 20px; }
+    }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <h1>Simulateur Énergies Renouvelables</h1>
-  <p>Estimez vos économies, vos aides de l'État et recevez votre étude sur WhatsApp.</p>
-
-  <label for="projet">Type de projet</label>
-  <select id="projet">
-    <option value="solaire">Panneaux solaires</option>
-    <option value="pac">Pompe à chaleur</option>
-    <option value="isolation">Isolation thermique</option>
-  </select>
-
-  <label for="conso">Consommation électrique annuelle (kWh)</label>
-  <input type="number" id="conso" value="5000">
-
-  <label for="chauffage">Dépense chauffage annuelle (€)</label>
-  <input type="number" id="chauffage" value="1600">
-
-  <label for="region">Zone géographique</label>
-  <select id="region">
-    <option value="1.25">Sud / ensoleillé (+25 %)</option>
-    <option value="1.0" selected>Moyenne</option>
-    <option value="0.8">Nord (-20 %)</option>
-  </select>
-
-  <label for="revenus">Tranche de revenus du foyer (Aides)</label>
-  <select id="revenus">
-    <option value="bleu">Très modeste (Bleu - Aides max)</option>
-    <option value="jaune">Modeste (Jaune)</option>
-    <option value="violet" selected>Intermédiaire (Violet)</option>
-    <option value="rose">Supérieur (Rose)</option>
-  </select>
-
-  <button class="btn-calc" onclick="calculer()">Calculer mes économies</button>
-
-  <div class="results" id="zoneResultats">
-    <div class="grid">
-      <div class="stat">Économie / an<strong id="resEco">-</strong></div>
-      <div class="stat">Aides estimées<strong id="resAides">-</strong></div>
-      <div class="stat">Reste à charge<strong id="resCout">-</strong></div>
-      <div class="stat">Amortissement<strong id="resAmort">-</strong></div>
-    </div>
-
-    <hr style="border:0; border-top:1px solid #a7f3d0; margin: 16px 0;">
-    <p style="font-size:0.9rem; font-weight:600; margin:0 0 8px;">Recevoir mon étude détaillée :</p>
-    <input type="text" id="nom" placeholder="Votre nom complet" required>
-    <input type="tel" id="tel" placeholder="Votre numéro WhatsApp (ex: 06...)" style="margin-top:8px;" required>
-    <button class="btn-wa" onclick="envoyerLead()">Envoyer mon projet sur WhatsApp</button>
+<div class="container">
+  <div class="header">
+    <span class="badge">Gratuit · Sans engagement · Aides 2026</span>
+    <h1>Simulateur Énergies Renouvelables</h1>
+    <p>Calculez vos économies d'énergie et vos subventions de l'État en 30 secondes.</p>
   </div>
 
-  <p class="note">Simulation indicative. Les données saisies sont uniquement utilisées pour éditer votre étude personnalisée.</p>
+  <div class="body-content">
+    <span class="section-label">1. Choisissez votre projet</span>
+    <div class="project-grid">
+      <div class="project-card active" onclick="selectProjet('solaire', this)">
+        <span class="project-icon">☀️</span>
+        <span class="project-title">Panneaux Solaires</span>
+      </div>
+      <div class="project-card" onclick="selectProjet('pac', this)">
+        <span class="project-icon">🌡️</span>
+        <span class="project-title">Pompe à Chaleur</span>
+      </div>
+      <div class="project-card" onclick="selectProjet('isolation', this)">
+        <span class="project-icon">🏠</span>
+        <span class="project-title">Isolation</span>
+      </div>
+    </div>
+    <input type="hidden" id="projet" value="solaire">
+
+    <span class="section-label">2. Votre logement & consommation</span>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="conso">Électricité annuelle (kWh)</label>
+        <input type="number" id="conso" value="5000" min="500" step="100">
+      </div>
+      <div class="form-group">
+        <label for="chauffage">Chauffage annuel (€)</label>
+        <input type="number" id="chauffage" value="1600" min="0" step="50">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="region">Ensoleillement / Zone</label>
+        <select id="region">
+          <option value="1.25">Sud / Ensoleillé (+25 %)</option>
+          <option value="1.0" selected>Zone Moyenne</option>
+          <option value="0.8">Nord (-20 %)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="revenus">Revenus du foyer (Aides)</label>
+        <select id="revenus">
+          <option value="bleu">Très modeste (Bleu)</option>
+          <option value="jaune">Modeste (Jaune)</option>
+          <option value="violet" selected>Intermédiaire (Violet)</option>
+          <option value="rose">Supérieur (Rose)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="calculer()">
+      Calculer mes économies et mes aides →
+    </button>
+
+    <!-- Résultats & Capture Lead -->
+    <div class="results-box" id="zoneResultats">
+      <div class="results-header">
+        <h2>Votre estimation personnalisée</h2>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Économie estimée / an</div>
+          <div class="kpi-value" id="resEco">-</div>
+        </div>
+        <div class="kpi-card highlight">
+          <div class="kpi-label">Aides de l'État</div>
+          <div class="kpi-value" id="resAides">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Reste à charge</div>
+          <div class="kpi-value" id="resCout">-</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Rentabilité</div>
+          <div class="kpi-value" id="resAmort">-</div>
+        </div>
+      </div>
+
+      <div class="lead-form">
+        <div class="lead-form-title">Recevoir mon étude technique & devis</div>
+        <div class="lead-form-sub">Indiquez vos coordonnées et l'adresse du chantier pour vérifier votre éligibilité locale.</div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="nom">Nom complet *</label>
+            <input type="text" id="nom" placeholder="Ex: Jean Dupont" required>
+          </div>
+          <div class="form-group">
+            <label for="tel">Téléphone (WhatsApp) *</label>
+            <input type="tel" id="tel" placeholder="Ex: 06 12 34 56 78" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="adresse">Adresse complète du projet (Rue, Code Postal, Ville) *</label>
+          <input type="text" id="adresse" placeholder="Ex: 12 rue des Lilas, 69000 Lyon" required>
+        </div>
+
+        <button class="btn btn-whatsapp" onclick="envoyerLead()">
+          Recevoir mon étude sur WhatsApp →
+        </button>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      Estimation indicative basée sur les barèmes en vigueur. Une visite technique permet de valider la faisabilité et le montant exact des aides.
+    </p>
+  </div>
 </div>
 
 <script>
@@ -80,6 +428,12 @@
   const WHATSAPP_NUMBER = "972537083320"; // Format international sans +
   let dernierCalcul = {};
 
+  function selectProjet(valeur, element) {
+    document.getElementById('projet').value = valeur;
+    document.querySelectorAll('.project-card').forEach(card => card.classList.remove('active'));
+    element.classList.add('active');
+  }
+
   function calculer() {
     const projet = document.getElementById('projet').value;
     const conso = parseFloat(document.getElementById('conso').value) || 0;
@@ -87,19 +441,22 @@
     const coefRegion = parseFloat(document.getElementById('region').value);
     const profil = document.getElementById('revenus').value;
 
-    let ecoAn = 0, coutBrut = 0, aides = 0;
+    let ecoAn = 0, coutBrut = 0, aides = 0, libelleProjet = "";
 
     if (projet === 'solaire') {
+      libelleProjet = "Panneaux solaires";
       const kwc = Math.max(3, Math.round((conso / 1000) * 0.7));
       coutBrut = kwc * 1500;
       ecoAn = Math.round(kwc * 1000 * coefRegion * 0.22);
-      aides = kwc * 220; // Prime autoconsommation indicative
+      aides = kwc * 220;
     } else if (projet === 'pac') {
+      libelleProjet = "Pompe à chaleur";
       coutBrut = 13500;
       ecoAn = Math.round(chauffage * 0.60);
       const baremePac = { bleu: 5000, jaune: 4000, violet: 3000, rose: 0 };
       aides = baremePac[profil];
     } else {
+      libelleProjet = "Isolation thermique";
       coutBrut = 9000;
       ecoAn = Math.round(chauffage * 0.30);
       const baremeIso = { bleu: 3500, jaune: 2500, violet: 1500, rose: 0 };
@@ -109,22 +466,39 @@
     const resteACharge = Math.max(1000, coutBrut - aides);
     const amortissement = ecoAn > 0 ? (resteACharge / ecoAn).toFixed(1) + " ans" : "-";
 
-    dernierCalcul = { projet, conso, chauffage, profil, ecoAn, aides, resteACharge, amortissement };
+    dernierCalcul = { projet: libelleProjet, conso, chauffage, profil, ecoAn, aides, resteACharge, amortissement };
 
-    document.getElementById('resEco').innerText = ecoAn + " €";
-    document.getElementById('resAides').innerText = aides + " €";
-    document.getElementById('resCout').innerText = resteACharge + " €";
+    document.getElementById('resEco').innerText = ecoAn.toLocaleString('fr-FR') + " €";
+    document.getElementById('resAides').innerText = aides.toLocaleString('fr-FR') + " €";
+    document.getElementById('resCout').innerText = resteACharge.toLocaleString('fr-FR') + " €";
     document.getElementById('resAmort').innerText = amortissement;
-    document.getElementById('zoneResultats').style.display = 'block';
+
+    const zone = document.getElementById('zoneResultats');
+    zone.style.display = 'block';
+    zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   async function envoyerLead() {
     const nom = document.getElementById('nom').value.trim();
     const tel = document.getElementById('tel').value.trim();
-    if (!nom || !tel) { alert("Merci d'indiquer votre nom et votre téléphone."); return; }
-    if (!dernierCalcul.projet) { alert("Calculez d'abord votre simulation."); return; }
+    const adresse = document.getElementById('adresse').value.trim();
 
-    const payload = { date: new Date().toISOString(), nom, tel, ...dernierCalcul };
+    if (!nom || !tel || !adresse) {
+      alert("Merci de renseigner votre nom, votre téléphone et l'adresse du projet.");
+      return;
+    }
+    if (!dernierCalcul.projet) {
+      alert("Calculez d'abord votre simulation.");
+      return;
+    }
+
+    const payload = {
+      date: new Date().toISOString(),
+      nom,
+      tel,
+      adresse,
+      ...dernierCalcul
+    };
 
     // 1. Envoi silencieux vers n8n (seulement quand le webhook est configuré)
     if (WEBHOOK_URL) {
@@ -134,11 +508,13 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-      } catch (e) { console.error("Erreur webhook", e); }
+      } catch (e) {
+        console.error("Erreur webhook", e);
+      }
     }
 
     // 2. Redirection WhatsApp pré-remplie
-    const texte = `Bonjour, je suis ${nom}. Voici ma simulation EnR (${dernierCalcul.projet}) : Économie ${dernierCalcul.ecoAn}€/an, Aides ${dernierCalcul.aides}€, Reste à charge ${dernierCalcul.resteACharge}€.`;
+    const texte = `Bonjour, je suis *${nom}*.\nVoici ma simulation EnR :\n• Projet : *${dernierCalcul.projet}*\n• Adresse : ${adresse}\n• Économie estimée : *${dernierCalcul.ecoAn} €/an*\n• Aides estimées : *${dernierCalcul.aides} €*\n• Reste à charge : *${dernierCalcul.resteACharge} €*`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texte)}`, '_blank');
   }
 </script>
