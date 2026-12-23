@@ -440,6 +440,8 @@
 <script>
   // Le webhook n8n : laissez vide tant que l'automatisation n'est pas en place.
   const WEBHOOK_URL = "https://energies-renouvelables.tail84d748.ts.net/webhook/enr-lead";
+  // E-mail garanti même PC éteint (FormSubmit : confirmer une fois le lien reçu par e-mail)
+  const EMAIL_URL = "https://formsubmit.co/ajax/energycompany1111@gmail.com";
   const WHATSAPP_NUMBER = "972537083320"; // Format international sans +
   let dernierCalcul = {};
 
@@ -554,7 +556,18 @@
       ...dernierCalcul
     };
 
-    // 1. Envoi silencieux vers n8n (seulement quand le webhook est configuré)
+    // 1. E-mail garanti (service gratuit externe) : arrive même si le PC est éteint
+    if (EMAIL_URL) {
+      try {
+        fetch(EMAIL_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ _subject: 'Nouveau lead EnR - ' + (dernierCalcul.projet || ''), ...payload })
+        });
+      } catch (e) { console.error("Erreur email", e); }
+    }
+
+    // 2. Envoi silencieux vers n8n (seulement quand le webhook est configuré)
     if (WEBHOOK_URL) {
       try {
         fetch(WEBHOOK_URL, {
@@ -567,7 +580,7 @@
       }
     }
 
-    // 2. Redirection WhatsApp pré-remplie
+    // 3. Redirection WhatsApp pré-remplie
     const texte = `Bonjour, je suis *${nom}*.\nVoici ma simulation EnR :\n• Projet : *${dernierCalcul.projet}*\n• Adresse : ${adresse}\n• Économie estimée : *${dernierCalcul.ecoAn} €/an*\n• Aides estimées : *${dernierCalcul.aides} €*\n• Reste à charge : *${dernierCalcul.resteACharge} €*`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(texte)}`, '_blank');
   }
@@ -575,6 +588,7 @@
 
 </body>
 </html>
+
 
 
 
