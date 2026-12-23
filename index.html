@@ -287,6 +287,20 @@
       margin-bottom: 14px;
     }
 
+    /* Autocomplétion d'adresse */
+    .addr-wrap { position: relative; }
+    .addr-list {
+      position: absolute; left: 0; right: 0; z-index: 30;
+      background: #fff; border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12); margin-top: 4px; overflow: hidden;
+    }
+    .addr-list button {
+      display: block; width: 100%; text-align: left; padding: 10px 12px;
+      border: 0; background: #fff; cursor: pointer; font-size: 0.88rem;
+      font-family: inherit; color: var(--text-main);
+    }
+    .addr-list button:hover { background: var(--primary-light); }
+
     .footer-note {
       text-align: center;
       font-size: 0.75rem;
@@ -405,9 +419,10 @@
           </div>
         </div>
 
-        <div class="form-group">
+        <div class="form-group addr-wrap">
           <label for="adresse">Adresse complète du projet (Rue, Code Postal, Ville) *</label>
-          <input type="text" id="adresse" placeholder="Ex: 12 rue des Lilas, 69000 Lyon" required>
+          <input type="text" id="adresse" placeholder="Ex: 12 rue des Lilas, 69000 Lyon" autocomplete="off" required>
+          <div class="addr-list" id="addrList" role="listbox" hidden></div>
         </div>
 
         <button class="btn btn-whatsapp" onclick="envoyerLead()">
@@ -477,6 +492,45 @@
     zone.style.display = 'block';
     zone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
+
+  // Autocomplétion d'adresse (API Adresse, gratuite, sans clé)
+  const adresseInput = document.getElementById('adresse');
+  const adresseListe = document.getElementById('addrList');
+  let adresseTimer = null;
+
+  function choisirAdresse(label) {
+    adresseInput.value = label;
+    adresseListe.hidden = true;
+    adresseListe.innerHTML = '';
+  }
+
+  adresseInput.addEventListener('input', () => {
+    const q = adresseInput.value.trim();
+    clearTimeout(adresseTimer);
+    if (q.length < 3) { adresseListe.hidden = true; adresseListe.innerHTML = ''; return; }
+    adresseTimer = setTimeout(async () => {
+      try {
+        const r = await fetch('https://api-adresse.data.gouv.fr/search/?limit=5&q=' + encodeURIComponent(q));
+        const d = await r.json();
+        const feats = d.features || [];
+        adresseListe.innerHTML = '';
+        if (!feats.length) { adresseListe.hidden = true; return; }
+        feats.forEach(f => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = f.properties.label;
+          b.addEventListener('click', () => choisirAdresse(f.properties.label));
+          adresseListe.appendChild(b);
+        });
+        adresseListe.hidden = false;
+      } catch (e) { adresseListe.hidden = true; }
+    }, 300);
+  });
+
+  adresseInput.addEventListener('keydown', (e) => { if (e.key === 'Escape') adresseListe.hidden = true; });
+  document.addEventListener('click', (e) => {
+    if (!adresseListe.contains(e.target) && e.target !== adresseInput) adresseListe.hidden = true;
+  });
 
   async function envoyerLead() {
     const nom = document.getElementById('nom').value.trim();
